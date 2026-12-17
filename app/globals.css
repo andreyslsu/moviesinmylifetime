@@ -1,26 +1,82 @@
 @import "tailwindcss";
 
-/* Theme tokens: each theme only redefines these values */
+/* ---------- Theme tokens ----------
+   Each theme only redefines these values. */
 :root,
 [data-theme="dark"] {
-  --background: #0b0b0d;
-  --foreground: #ece8e1;
-  --surface: #151518;
-  --muted: #8d8a85;
-  --border: #26262b;
-  --accent: #e0a458;
+  --background: #140f0b;
+  --foreground: #e9d9bd;
+  --surface: #1d1610;
+  --muted: #9b8870;
+  --border: #33281c;
+  --accent: #d98a45;
+
+  --sky-top: #120c08;
+  --sky-mid: #6b3a1c;
+  --sky-low: #d08a4a;
+  --sun: #f4b870;
+  --dune-1: #4a2814;
+  --dune-2: #2c170b;
+  --dune-3: #130a05;
+  --hero-fg: #f3e3c6;
 }
 
 [data-theme="light"] {
-  --background: #f7f4ee;
-  --foreground: #1a1816;
-  --surface: #ffffff;
-  --muted: #6f6a62;
-  --border: #e2ddd3;
-  --accent: #b5651d;
+  --background: #ebdfc8;
+  --foreground: #2a1f14;
+  --surface: #f4ead7;
+  --muted: #7a6850;
+  --border: #d3c3a4;
+  --accent: #a8481a;
+
+  --sky-top: #f2e6cd;
+  --sky-mid: #e6c694;
+  --sky-low: #d49a5c;
+  --sun: #fff3d6;
+  --dune-1: #c48a54;
+  --dune-2: #9a6238;
+  --dune-3: #5a371c;
+  --hero-fg: #2a1f14;
 }
 
-/* Expose the tokens as Tailwind classes: bg-surface, text-muted, border-border, ... */
+[data-theme="cinematic"] {
+  --background: #160a05;
+  --foreground: #f6e2c8;
+  --surface: #20100a;
+  --muted: #a98366;
+  --border: #3a1d10;
+  --accent: #ff8a3d;
+
+  --sky-top: #1a0a05;
+  --sky-mid: #a3330f;
+  --sky-low: #ff8a3d;
+  --sun: #ffd08a;
+  --dune-1: #5a1d0a;
+  --dune-2: #3a1106;
+  --dune-3: #1a0903;
+  --hero-fg: #ffe9cf;
+
+  [data-theme="reel"] {
+  --background: #0c0c0e;
+  --foreground: #ece6da;
+  --surface: #151518;
+  --muted: #8a867e;
+  --border: #27272b;
+  --accent: #e8b25c;
+
+  --sky-top: #040405;
+  --sky-mid: #0b0c10;
+  --sky-low: #16171e;
+  --sun: #000000;
+  --dune-1: #0e0e12;
+  --dune-2: #09090c;
+  --dune-3: #030304;
+  --hero-fg: #f1ead9;
+  --beam: #ffd990;
+}
+}
+
+/* Expose tokens as Tailwind classes: bg-surface, text-muted, font-display... */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -28,12 +84,179 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-poppins);
+  --font-display: var(--font-cormorant);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 300;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+/* ---------- Film grain over the whole site ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- Typography helpers ---------- */
+.label {
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-title {
+  font-weight: 200;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  line-height: 1.2;
+  font-size: clamp(1.6rem, 4.4vw, 3.8rem);
+}
+
+/* ---------- Hero scene ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: var(--hero-fg);
+  background: linear-gradient(
+    to bottom,
+    var(--sky-top) 0%,
+    var(--sky-mid) 55%,
+    var(--sky-low) 100%
+  );
+}
+
+/* Vignette: darkens the edges like a lens */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.45) 100%);
+}
+
+.hero-sun {
+  position: absolute;
+  left: 62%;
+  top: 18%;
+  width: 46vmin;
+  height: 46vmin;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    var(--sun) 0%,
+    color-mix(in srgb, var(--sun) 45%, transparent) 28%,
+    transparent 68%
+  );
+}
+
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: drift 50s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-1.5%) scale(1.06);
+  }
+  to {
+    transform: translateX(1.5%) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-layer {
+    animation: none;
+  }
+}
+
+/* ---------- Scene switching: dunes vs projector ---------- */
+.scene-projector {
+  display: none;
+}
+
+[data-theme="reel"] .scene-dunes {
+  display: none;
+}
+
+[data-theme="reel"] .scene-projector {
+  display: block;
+}
+
+/* ---------- Projector scene ---------- */
+.projector-blur {
+  position: absolute;
+  inset: 0;
+  filter: blur(16px);
+  mix-blend-mode: screen;
+}
+
+.projector-beam {
+  position: absolute;
+  top: -10%;
+  right: -4%;
+  width: 75%;
+  height: 125%;
+  clip-path: polygon(90% 0, 100% 0, 60% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom left,
+    color-mix(in srgb, var(--beam) 60%, transparent),
+    transparent 75%
+  );
+}
+
+.projector-glow {
+  position: absolute;
+  top: -6%;
+  right: 2%;
+  width: 18vmin;
+  height: 18vmin;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--beam) 70%, transparent),
+    transparent 65%
+  );
+}
+
+.dust {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--beam);
+  animation: float 9s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  from {
+    transform: translate(0, 0);
+    opacity: 0.15;
+  }
+  to {
+    transform: translate(-30px, 40px);
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust {
+    animation: none;
+  }
 }
